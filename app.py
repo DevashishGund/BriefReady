@@ -171,11 +171,11 @@ def project_detail(project_id):
             db.session.commit()
     if analysis.get("retried") != 2 and needs_translation(project.translated_request or ""):
         english, status = translate(project.translated_request)
-        if english != project.translated_request:
-            project.translated_request = english
-            analysis.update(translation_status=status, retried=2)
-            project.analysis_json = json.dumps(analysis, ensure_ascii=False)
-            db.session.commit()
+        # Mark as tried even if it failed, so later page loads stay fast.
+        project.translated_request = english
+        analysis.update(translation_status=status, retried=2)
+        project.analysis_json = json.dumps(analysis, ensure_ascii=False)
+        db.session.commit()
     # Older projects may have been saved before clarification_queue was added.
     # Rebuild an empty/missing queue from the current Unclear and Missing items.
     questions = analysis.get("clarification_queue") or clarification_queue(analysis)
